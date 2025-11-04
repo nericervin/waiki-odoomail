@@ -1,0 +1,445 @@
+/** @odoo-module **/
+
+import { patch } from "@web/core/utils/patch";
+import { ThreadViewTopbar } from '@mail/components/thread_view_topbar/thread_view_topbar';
+import { useService } from "@web/core/utils/hooks";
+
+/**
+ * Extiende ThreadViewTopbar para agregar capacidades de búsqueda y filtrado
+ * de mensajes en canales y vistas de mensajería
+ */
+export const ThreadViewTopbarCustom = {
+
+    /**
+     * Inicializa el componente y sus propiedades
+     */
+    setup() {
+        this._super(...arguments);
+        // Configuración de tipos de búsqueda disponibles
+        this.sources = {
+            0: 'content',
+            1: 'subject',
+            2: 'author',
+        };
+        this.focusedItem = 0;
+        this._hasInteracted = false;
+        this._searchActive = false; // Flag para saber si hay búsqueda activa
+        // Servicio RPC para llamadas al backend
+        this.rpc = useService("rpc");
+        // Cache de resultados de búsqueda para optimización
+        this.searchCache = new Map();
+
+        // Asegurar que los mensajes se muestren al inicio
+        setTimeout(() => {
+            this._ensureMessagesVisible();
+        }, 100);
+    },
+
+    /**
+     * Asegura que todos los mensajes sean visibles al inicio
+     */
+    _ensureMessagesVisible() {
+        if (!this._searchActive) {
+            const messageElements = document.querySelectorAll('.o_MessageList_message');
+            messageElements.forEach(el => {
+                if (el.style.display === 'none' && !this._searchActive) {
+                    el.style.display = '';
+                }
+            });
+        }
+    },
+
+    /**
+     * Maneja el evento keyup en la barra de búsqueda
+     * @param {Event} ev - Evento del teclado
+     */
+    _onSearchbarKeyup(ev) {
+        const content = ev.target.value.trim();
+        const dropdown = document.querySelector('.o_dropdown_menu');
+        const contentMessageElements = document.querySelectorAll('.content_message');
+
+        if (content === '') {
+            // Si no hay contenido, mostrar todos los mensajes y ocultar dropdown
+            this._searchActive = false;
+            this._showAllMessages();
+            if (dropdown) dropdown.style.display = 'none';
+            // Limpiar cache de búsqueda
+            this.searchCache.clear();
+        } else {
+            // Actualizar texto de búsqueda en dropdown y mostrarlo
+            contentMessageElements.forEach(el => el.textContent = content);
+            if (dropdown) dropdown.style.display = 'block';
+        }
+    },
+
+    /**
+     * Muestra todos los mensajes (quita filtros)
+     */
+    _showAllMessages() {
+        const messageElements = document.querySelectorAll('.o_MessageList_message, .o_Message');
+        messageElements.forEach(el => {
+            el.style.display = '';
+            el.style.visibility = 'visible';
+            el.classList.remove('d-none', 'hidden');
+        });
+        // También verificar si hay contenedores padre que puedan estar ocultos
+        const messageContainers = document.querySelectorAll('.o_MessageList, .o_ThreadView_messageList');
+        messageContainers.forEach(container => {
+            container.style.display = '';
+            container.style.visibility = 'visible';
+        });
+    },
+
+    /**
+     * Maneja la navegación por teclado en el dropdown de búsqueda
+     * @param {KeyboardEvent} ev - Evento del teclado
+     */
+    _onSearchKeydown(ev) {
+        const searchLabels = document.querySelectorAll('.o_content_search_label');
+
+        switch (ev.key) {
+            case 'ArrowDown':
+                ev.preventDefault();
+                this._navigateDropdown(searchLabels, 'down');
+                break;
+
+            case 'ArrowUp':
+                ev.preventDefault();
+                this._navigateDropdown(searchLabels, 'up');
+                break;
+
+            case 'Enter':
+                ev.preventDefault();
+                this._handleEnterKey();
+                break;
+
+            case 'Escape':
+                // Cerrar dropdown y limpiar búsqueda
+                ev.preventDefault();
+                this._clearSearch();
+                break;
+        }
+    },
+
+    /**
+     * Navega por las opciones del dropdown con las flechas
+     * @param {NodeList} searchLabels - Lista de elementos del dropdown
+     * @param {string} direction - Dirección de navegación ('up' o 'down')
+     */
+    _navigateDropdown(searchLabels, direction) {
+        if (!searchLabels.length) return;
+
+        const sourcesLength = Object.keys(this.sources).length;
+
+        // Inicializar interacción si es la primera vez
+        if (!this._hasInteracted) {
+            this._hasInteracted = true;
+            this.focusedItem = 0;
+        } else {
+            // Calcular siguiente índice basado en dirección
+            if (direction === 'down') {
+                this.focusedItem = (this.focusedItem + 1) % sourcesLength;
+            } else {
+                this.focusedItem = this.focusedItem === 0
+                    ? sourcesLength - 1
+                    : this.focusedItem - 1;
+            }
+        }
+
+        // Actualizar clases CSS para indicar elemento seleccionado
+        searchLabels.forEach((label, index) => {
+            label.classList.toggle('o_selection_focus', index === this.focusedItem);
+        });
+    },
+
+    /**
+     * Maneja la tecla Enter para ejecutar la búsqueda
+     */
+    _handleEnterKey() {
+        const input = document.querySelector('.o_searchview_input_content');
+        if (!input || !input.value.trim()) return;
+
+        const message = input.value.trim();
+        const activeSearch = document.querySelector('.o_search_ul .o_selection_focus');
+
+        let type;
+        if (activeSearch) {
+            type = activeSearch.getAttribute('type');
+        } else if (this.sources[this.focusedItem]) {
+            type = this.sources[this.focusedItem];
+        }
+
+        if (type) {
+            const dropdown = document.querySelector('.o_dropdown_menu');
+            if (dropdown) dropdown.style.display = 'none';
+            this._selectSource(type, message);
+            this.resetFocus();
+        }
+    },
+
+    /**
+     * Reinicia el estado de navegación del dropdown
+     */
+    resetFocus() {
+        this._hasInteracted = false;
+        this.focusedItem = 0;
+
+        const searchLabels = document.querySelectorAll('.o_content_search_label');
+        searchLabels.forEach((label, index) => {
+            label.classList.toggle('o_selection_focus', index === 0);
+        });
+    },
+
+    /**
+     * Maneja el clic en una opción del dropdown
+     * @param {Event} ev - Evento del mouse
+     */
+    selectoption(ev) {
+        const target = ev.target.closest('[type]');
+        if (!target) return;
+
+        const type = target.getAttribute('type');
+        const input = document.querySelector('.o_searchview_input_content');
+        const message = input ? input.value.trim() : '';
+
+        if (type && message) {
+            const dropdown = document.querySelector('.o_dropdown_menu');
+            if (dropdown) dropdown.style.display = 'none';
+            this._selectSource(type, message);
+        }
+    },
+
+    /**
+     * Ejecuta la búsqueda según el tipo seleccionado
+     * @param {string} type - Tipo de búsqueda (content, subject, author)
+     * @param {string} message - Texto a buscar
+     */
+    async _selectSource(type, message) {
+        // Validar entrada
+        if (!this._validateSearchInput(type, message)) {
+            return;
+        }
+
+        // Verificar cache primero
+        const cacheKey = `${type}:${message}`;
+        if (this.searchCache.has(cacheKey)) {
+            this._applySearchResults(this.searchCache.get(cacheKey));
+            this._updateSearchUI(type, message);
+            return;
+        }
+
+        try {
+            let resultIds = [];
+            const threadView = this.threadViewTopbar?.threadView;
+            const composerView = threadView?.composerView;
+            const channelId = composerView?.composer?.activeThread?.channel?.id;
+
+            if (channelId) {
+                // Búsqueda en canal activo
+                resultIds = await this._searchInChannel(channelId, message, type);
+            } else {
+                // Búsqueda en vistas especiales (inbox, starred, history)
+                const threadId = this.threadViewTopbar?.thread?.id;
+                if (['inbox', 'starred', 'history'].includes(threadId)) {
+                    resultIds = await this._searchInSpecialView(type, message);
+                }
+            }
+
+            // Guardar en cache y aplicar resultados
+            this.searchCache.set(cacheKey, resultIds);
+            this._applySearchResults(resultIds);
+            this._updateSearchUI(type, message);
+
+        } catch (error) {
+            console.error('Error en búsqueda:', error);
+            this._showSearchError();
+        }
+    },
+
+    /**
+     * Valida la entrada de búsqueda
+     * @param {string} type - Tipo de búsqueda
+     * @param {string} message - Mensaje a buscar
+     * @returns {boolean} - True si es válida
+     */
+    _validateSearchInput(type, message) {
+        // Validar tipo
+        const validTypes = ['content', 'subject', 'author'];
+        if (!validTypes.includes(type)) {
+            console.warn(`Tipo de búsqueda inválido: ${type}`);
+            return false;
+        }
+
+        // Validar mensaje (mínimo 2 caracteres)
+        if (!message || message.length < 2) {
+            console.warn('La búsqueda requiere al menos 2 caracteres');
+            return false;
+        }
+
+        // Validar caracteres especiales peligrosos
+        const dangerousChars = /[<>]/;
+        if (dangerousChars.test(message)) {
+            console.warn('La búsqueda contiene caracteres no permitidos');
+            return false;
+        }
+
+        return true;
+    },
+
+    /**
+     * Busca mensajes en el canal activo
+     * @param {number} channelId - ID del canal
+     * @param {string} message - Texto a buscar
+     * @param {string} type - Tipo de búsqueda
+     * @returns {Promise<Array>} - Lista de IDs de mensajes
+     */
+    async _searchInChannel(channelId, message, type) {
+        const result = await this.rpc("/web/dataset/call_kw/mail.channel/get_active_channel", {
+            model: 'mail.channel',
+            method: 'get_active_channel',
+            args: [channelId, message, type],
+            kwargs: {}
+        });
+        return result || [];
+    },
+
+    /**
+     * Busca mensajes en vistas especiales
+     * @param {string} type - Tipo de búsqueda
+     * @param {string} message - Texto a buscar
+     * @returns {Promise<Array>} - Lista de IDs de mensajes
+     */
+    async _searchInSpecialView(type, message) {
+        const domainMap = {
+            'content': [['body', 'ilike', message]],
+            'subject': [['subject', 'ilike', message]],
+            'author': [['author_id.name', 'ilike', message]]
+        };
+
+        const domain = domainMap[type];
+        if (!domain) return [];
+
+        // Agregar límite de resultados
+        const limit = 100;
+
+        const result = await this.rpc("/web/dataset/call_kw/mail.message/search_read", {
+            model: 'mail.message',
+            method: 'search_read',
+            args: [],
+            kwargs: {
+                domain: domain,
+                fields: ['id'],
+                limit: limit,
+                order: 'date desc'
+            }
+        });
+
+        return result.map(record => record.id);
+    },
+
+    /**
+     * Aplica los resultados de búsqueda ocultando/mostrando mensajes
+     * @param {Array} resultIds - IDs de mensajes que coinciden
+     */
+    _applySearchResults(resultIds) {
+        this._searchActive = true; // Marcar que hay búsqueda activa
+
+        // Buscar mensajes con diferentes selectores posibles en Odoo 16
+        const messageElements = document.querySelectorAll('.o_MessageList_message, .o_Message, [data-message-id]');
+
+        messageElements.forEach(msgElement => {
+            // Intentar obtener el ID del mensaje de diferentes formas
+            const msgId = parseInt(
+                msgElement.dataset.messageId ||
+                msgElement.getAttribute('data-message-id') ||
+                msgElement.id
+            );
+
+            if (msgId) {
+                const shouldShow = resultIds.includes(msgId);
+                msgElement.style.display = shouldShow ? '' : 'none';
+            }
+        });
+
+        // Mostrar mensaje si no hay resultados
+        if (resultIds.length === 0) {
+            this._showNoResultsMessage();
+        }
+    },
+
+    /**
+     * Actualiza la UI para mostrar la búsqueda activa
+     * @param {string} type - Tipo de búsqueda
+     * @param {string} message - Texto buscado
+     */
+    _updateSearchUI(type, message) {
+        // Actualizar etiquetas de búsqueda
+        const facetLabel = document.querySelector('.o_searchview_facet_label');
+        const facetValue = document.querySelector('.o_facet_value');
+        const searchView = document.querySelector('.o_searchview');
+        const searchInput = document.querySelector('.search_content_input');
+
+        if (facetLabel) facetLabel.textContent = type;
+        if (facetValue) facetValue.textContent = message;
+        if (searchView) searchView.classList.remove('d-none');
+        if (searchInput) searchInput.classList.add('d-none');
+    },
+
+    /**
+     * Muestra mensaje cuando no hay resultados
+     */
+    _showNoResultsMessage() {
+        // Implementación opcional: mostrar notificación de "sin resultados"
+        console.info('No se encontraron mensajes que coincidan con la búsqueda');
+    },
+
+    /**
+     * Muestra error en la búsqueda
+     */
+    _showSearchError() {
+        console.error('Error al realizar la búsqueda. Por favor, intente nuevamente.');
+    },
+
+    /**
+     * Remueve el filtro de búsqueda actual
+     * @param {Event} ev - Evento del mouse
+     */
+    _onRemoveSearch(ev) {
+        this._clearSearch();
+    },
+
+    /**
+     * Limpia la búsqueda y restaura el estado original
+     */
+    _clearSearch() {
+        this._searchActive = false; // Marcar que NO hay búsqueda activa
+
+        // Limpiar input
+        const input = document.querySelector('.o_searchview_input_content');
+        if (input) input.value = '';
+
+        // Ocultar dropdown
+        const dropdown = document.querySelector('.o_searchview_autocomplete');
+        if (dropdown) dropdown.style.display = 'none';
+
+        // Mostrar TODOS los mensajes
+        this._showAllMessages();
+
+        // Actualizar UI
+        const searchView = document.querySelector('.o_searchview');
+        const searchInput = document.querySelector('.search_content_input');
+        if (searchView) searchView.classList.add('d-none');
+        if (searchInput) searchInput.classList.remove('d-none');
+
+        // Limpiar cache
+        this.searchCache.clear();
+
+        // Reiniciar estado
+        this.resetFocus();
+
+        // La vista se actualizará automáticamente cuando se muestren todos los mensajes
+    }
+};
+
+// Aplicar el patch al componente original
+patch(ThreadViewTopbar.prototype, "search_filter_messages.ThreadViewTopbarCustom", ThreadViewTopbarCustom);

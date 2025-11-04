@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="search_filter" xml:space="preserve">
+	<t t-name="ThreadViewTopbar" t-inherit="mail.ThreadViewTopbar" t-inherit-mode="extension" owl="1">
+		<xpath expr="//div[hasclass('o_ThreadViewTopbar_actions')]" position="before">
+			<div role="search" aria-autocomplete="list" class="o_searchview content_search d-none">
+				<div class="o_searchview_input_container h-100">
+					<div tabindex="0" role="img" aria-label="search" class="o_searchview_facet">
+						<span class="o_searchview_facet_label"/>
+						<div class="o_facet_values"><span class="o_facet_value"/></div>
+						<i role="img" aria-label="Remove" title="Remove" class="fa fa-sm fa-remove o_facet_remove" t-on-click="_onRemoveSearch"></i>
+					</div>
+				</div>
+			</div>
+			<div class="row flex-grow-1 mx-auto search_content_input">
+				<input type="text"
+					class="o_searchview_input_content w-100 h-100"
+					accesskey="Q"
+					placeholder="Search..."
+					role="searchbox"
+					t-ref="search-input"
+					t-on-keyup="_onSearchbarKeyup"
+					t-on-keydown="_onSearchKeydown"/>
+				
+				<ul class="o_dropdown_menu o_searchview_autocomplete o_search_ul dropdown-menu" role="menu">
+					<t t-set="contents" t-value="['content','subject','author']"/>
+					<t t-set="counter" t-value="1"/>
+					<t t-foreach="contents" t-as="type" t-key="type">
+						<li t-att-id="counter" class="o_menu_item o_content_search_label" t-att-type="type"
+							t-on-click="selectoption">
+								Search <t t-esc="type"/> for <span t-on-click="selectoption" class="content_message" t-att-type="type"></span>
+						</li>
+						<t t-set="counter" t-value="counter + 1"/>
+					</t>
+				</ul>
+			</div>
+		</xpath>
+	</t>
+</templates>

@@ -1,0 +1,170 @@
+// Estilos para el componente MessageSearchBar
+// Waiki Consultores en Sistemas
+
+.o_message_search_bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0;
+
+    // Contenedor de facetas de búsqueda
+    .o_searchview_facet_container {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    // Faceta de búsqueda activa
+    .o_searchview_facet {
+        display: inline-flex;
+        align-items: center;
+        background-color: #e9ecef;
+        border-radius: 4px;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+
+        .o_searchview_facet_label {
+            font-weight: 600;
+            color: #495057;
+            margin-right: 0.25rem;
+
+            &::after {
+                content: ":";
+                margin-left: 2px;
+            }
+        }
+
+        .o_facet_values {
+            display: flex;
+            align-items: center;
+        }
+
+        .o_facet_value {
+            color: #212529;
+        }
+
+        .o_facet_remove {
+            background: transparent;
+            border: none;
+            color: #6c757d;
+            margin-left: 0.5rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: color 0.15s;
+
+            &:hover {
+                color: #dc3545;
+            }
+        }
+    }
+
+    // Contador de resultados
+    .o_search_results_count {
+        font-size: 0.875rem;
+    }
+
+    // Contenedor del input de búsqueda
+    .o_search_input_container {
+        flex: 1;
+        max-width: 500px;
+
+        .input-group {
+            .input-group-text {
+                background-color: #f8f9fa;
+                border-color: #dee2e6;
+            }
+
+            .o_searchview_input_content {
+                border-left: none;
+
+                &:focus {
+                    border-color: #80bdff;
+                    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+                }
+            }
+        }
+    }
+
+    // Dropdown de opciones
+    .o_searchview_autocomplete {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        margin-top: 0.25rem;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+        border-radius: 0.25rem;
+        background-color: #fff;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+
+        .o_search_ul {
+            padding: 0.5rem 0;
+        }
+
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.15s;
+
+            &:hover {
+                background-color: #f8f9fa;
+            }
+
+            &.o_selection_focus {
+                background-color: #e7e5ea;
+            }
+
+            .o_search_label {
+                flex: 0 0 auto;
+            }
+
+            .o_search_term {
+                flex: 1;
+                text-overflow: ellipsis;
+                overflow: hidden;
+                white-space: nowrap;
+                font-style: italic;
+            }
+        }
+
+        .dropdown-divider {
+            margin: 0.5rem 0;
+        }
+
+        // Ayuda de navegación
+        .small {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+}
+
+// Animaciones
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.o_searchview_autocomplete.show {
+    animation: fadeIn 0.2s ease-out;
+}
+
+// Media queries para responsive
+@media (max-width: 768px) {
+    .o_message_search_bar {
+        flex-direction: column;
+        align-items: stretch;
+
+        .o_search_input_container {
+            max-width: 100%;
+        }
+    }
+}

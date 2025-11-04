@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vista formulario extendida para res.users -->
+        <record id="view_users_form_email_filters" model="ir.ui.view">
+            <field name="name">res.users.form.email.filters</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form"/>
+            <field name="arch" type="xml">
+                <notebook position="inside">
+                    <page string="Filtros de Email" name="email_filters">
+                        <div class="oe_button_box" name="button_box_filters">
+                            <button name="%(action_copy_filters_from_wizard)d" type="action"
+                                    class="oe_stat_button" icon="fa-download">
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_text">Copiar Desde</span>
+                                    <span class="o_stat_text">Otro Usuario</span>
+                                </div>
+                            </button>
+                            <button name="%(action_copy_filters_to_wizard)d" type="action"
+                                    class="oe_stat_button" icon="fa-upload">
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_text">Copiar Hacia</span>
+                                    <span class="o_stat_text">Múltiples Usuarios</span>
+                                </div>
+                            </button>
+                        </div>
+                        
+                        <group>
+                            <group string="Configuración General">
+                                <field name="email_filter_enabled"/>
+                                <field name="email_default_action"/>
+                                <field name="email_log_blocked"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Filtros de Contenido">
+                            <field name="email_content_filters">
+                                <tree editable="bottom">
+                                    <field name="name"/>
+                                    <field name="filter_type"/>
+                                    <field name="filter_text"/>
+                                    <field name="action"/>
+                                    <field name="active"/>
+                                    <field name="case_sensitive"/>
+                                    <field name="use_regex"/>
+                                </tree>
+                            </field>
+                        </group>
+                        
+                        <separator string="Modelos Bloqueados"/>
+                        <field name="email_blocked_models" nolabel="1">
+                            <tree>
+                                <field name="name"/>
+                                <field name="model"/>
+                            </tree>
+                        </field>
+                        
+                        <separator string="Subtipos Bloqueados"/>
+                        <field name="email_blocked_subtypes" nolabel="1">
+                            <tree>
+                                <field name="name"/>
+                                <field name="res_model"/>
+                            </tree>
+                        </field>
+                    </page>
+                </notebook>
+            </field>
+        </record>
+
+        <!-- Vista de preferencias simplificada para usuarios -->
+        <record id="view_users_preference_form_email_filters" model="ir.ui.view">
+            <field name="name">res.users.preference.form.email.filters</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+            <field name="arch" type="xml">
+                <notebook position="inside">
+                    <page string="Filtros de Email" name="email_filters">
+                        <group>
+                            <group string="Configuración Básica">
+                                <field name="email_filter_enabled"/>
+                                <field name="email_default_action"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Filtros de Contenido">
+                            <field name="email_content_filters">
+                                <tree editable="bottom">
+                                    <field name="name"/>
+                                    <field name="filter_type"/>
+                                    <field name="filter_text"/>
+                                    <field name="action"/>
+                                    <field name="active"/>
+                                    <field name="case_sensitive"/>
+                                    <field name="use_regex"/>
+                                </tree>
+                            </field>
+                        </group>
+                        
+                        <separator string="Modelos Bloqueados"/>
+                        <field name="email_blocked_models" nolabel="1">
+                            <tree>
+                                <field name="name"/>
+                                <field name="model"/>
+                            </tree>
+                        </field>
+                        
+                        <separator string="Subtipos Bloqueados"/>
+                        <field name="email_blocked_subtypes" nolabel="1">
+                            <tree>
+                                <field name="name"/>
+                                <field name="res_model"/>
+                            </tree>
+                        </field>
+                    </page>
+                </notebook>
+            </field>
+        </record>
+
+    </data>
+</odoo>

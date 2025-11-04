@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <!-- Vistas para Email Content Filter -->
+        <record id="view_email_content_filter_tree" model="ir.ui.view">
+            <field name="name">email.content.filter.tree</field>
+            <field name="model">email.content.filter</field>
+            <field name="arch" type="xml">
+                <tree string="Filtros de Contenido">
+                    <field name="name"/>
+                    <field name="user_id"/>
+                    <field name="filter_type"/>
+                    <field name="filter_text"/>
+                    <field name="action"/>
+                    <field name="active"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_email_content_filter_form" model="ir.ui.view">
+            <field name="name">email.content.filter.form</field>
+            <field name="model">email.content.filter</field>
+            <field name="arch" type="xml">
+                <form string="Filtro de Contenido">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="toggle_active" type="object"
+                                    class="oe_stat_button" icon="fa-archive">
+                                <field name="active" widget="boolean_button"
+                                       options='{"terminology": "active"}'/>
+                            </button>
+                        </div>
+                        
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="user_id"/>
+                                <field name="filter_type"/>
+                                <field name="action"/>
+                            </group>
+                            <group>
+                                <field name="filter_text"/>
+                                <field name="case_sensitive"/>
+                                <field name="use_regex"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Notas">
+                            <field name="notes" nolabel="1" placeholder="Notas adicionales sobre este filtro..."/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_email_content_filter_search" model="ir.ui.view">
+            <field name="name">email.content.filter.search</field>
+            <field name="model">email.content.filter</field>
+            <field name="arch" type="xml">
+                <search string="Buscar Filtros de Contenido">
+                    <field name="name"/>
+                    <field name="user_id"/>
+                    <field name="filter_text"/>
+                    <filter name="active" string="Activos" domain="[('active', '=', True)]"/>
+                    <filter name="inactive" string="Inactivos" domain="[('active', '=', False)]"/>
+                    <filter name="my_filters" string="Mis Filtros" 
+                            domain="[('user_id', '=', uid)]"/>
+                    <group expand="0" string="Agrupar por">
+                        <filter name="group_user" string="Usuario" domain="[]" context="{'group_by': 'user_id'}"/>
+                        <filter name="group_type" string="Tipo" domain="[]" context="{'group_by': 'filter_type'}"/>
+                        <filter name="group_action" string="Acción" domain="[]" context="{'group_by': 'action'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Acción para Content Filters -->
+        <record id="action_email_content_filter" model="ir.actions.act_window">
+            <field name="name">Filtros de Contenido</field>
+            <field name="res_model">email.content.filter</field>
+            <field name="view_mode">tree,form</field>
+            <field name="search_view_id" ref="view_email_content_filter_search"/>
+            <field name="context">{'search_default_my_filters': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    ¡Crea tu primer filtro de contenido!
+                </p>
+                <p>
+                    Los filtros de contenido te permiten bloquear o permitir emails
+                    basándose en palabras clave en el asunto, contenido o remitente.
+                </p>
+            </field>
+        </record>
+
+        <!-- Vistas para Email Time Range -->
+        <record id="view_email_time_range_tree" model="ir.ui.view">
+            <field name="name">email.time.range.tree</field>
+            <field name="model">email.time.range</field>
+            <field name="arch" type="xml">
+                <tree string="Rangos Horarios">
+                    <field name="name"/>
+                    <field name="user_id"/>
+                    <field name="start_time" widget="float_time"/>
+                    <field name="end_time" widget="float_time"/>
+                    <field name="action"/>
+                    <field name="active"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_email_time_range_form" model="ir.ui.view">
+            <field name="name">email.time.range.form</field>
+            <field name="model">email.time.range</field>
+            <field name="arch" type="xml">
+                <form string="Rango Horario">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="toggle_active" type="object"
+                                    class="oe_stat_button" icon="fa-archive">
+                                <field name="active" widget="boolean_button"
+                                       options='{"terminology": "active"}'/>
+                            </button>
+                        </div>
+                        
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="user_id"/>
+                                <field name="action"/>
+                                <field name="timezone"/>
+                            </group>
+                            <group>
+                                <field name="start_time" widget="float_time"/>
+                                <field name="end_time" widget="float_time"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Días de la Semana">
+                            <group>
+                                <field name="monday"/>
+                                <field name="tuesday"/>
+                                <field name="wednesday"/>
+                                <field name="thursday"/>
+                            </group>
+                            <group>
+                                <field name="friday"/>
+                                <field name="saturday"/>
+                                <field name="sunday"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Notas">
+                            <field name="notes" nolabel="1" placeholder="Notas adicionales sobre este rango horario..."/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_email_time_range_search" model="ir.ui.view">
+            <field name="name">email.time.range.search</field>
+            <field name="model">email.time.range</field>
+            <field name="arch" type="xml">
+                <search string="Buscar Rangos Horarios">
+                    <field name="name"/>
+                    <field name="user_id"/>
+                    <filter name="active" string="Activos" domain="[('active', '=', True)]"/>
+                    <filter name="inactive" string="Inactivos" domain="[('active', '=', False)]"/>
+                    <filter name="my_ranges" string="Mis Rangos" 
+                            domain="[('user_id', '=', uid)]"/>
+                    <group expand="0" string="Agrupar por">
+                        <filter name="group_user" string="Usuario" domain="[]" context="{'group_by': 'user_id'}"/>
+                        <filter name="group_action" string="Acción" domain="[]" context="{'group_by': 'action'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Acción para Time Ranges -->
+        <record id="action_email_time_range" model="ir.actions.act_window">
+            <field name="name">Rangos Horarios</field>
+            <field name="res_model">email.time.range</field>
+            <field name="view_mode">tree,form</field>
+            <field name="search_view_id" ref="view_email_time_range_search"/>
+            <field name="context">{'search_default_my_ranges': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    ¡Configura tu primer rango horario!
+                </p>
+                <p>
+                    Los rangos horarios te permiten controlar cuándo
+                    deseas recibir emails basándose en días y horas específicas.
+                </p>
+            </field>
+        </record>
+
+
+    </data>
+</odoo>

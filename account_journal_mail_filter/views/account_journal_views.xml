@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_journal_form_inherit" model="ir.ui.view">
+        <field name="name">account.journal.form.inherit</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Mail Filter" attrs="{'invisible': [('mail_template_id', '=', False)]}">
+                    <group string="Enviar mails por tipo de asiento">
+                        <group>
+                            <field name="mail_entry"/>
+                            <field name="mail_out_invoice"/>
+                            <field name="mail_out_refund"/>
+                            <field name="mail_in_invoice"/>
+                        </group>
+                        <group>
+                            <field name="mail_in_refund"/>
+                            <field name="mail_out_receipt"/>
+                            <field name="mail_in_receipt"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

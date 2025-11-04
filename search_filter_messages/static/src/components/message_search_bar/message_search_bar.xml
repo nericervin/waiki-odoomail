@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Template principal del componente MessageSearchBar -->
+    <t t-name="search_filter_messages.MessageSearchBar" owl="1">
+        <div class="o_message_search_bar">
+
+            <!-- Búsqueda activa (visible cuando hay una búsqueda aplicada) -->
+            <div t-if="state.activeSearch" class="o_searchview_facet_container">
+                <div class="o_searchview_facet">
+                    <span class="o_searchview_facet_label">
+                        <t t-esc="state.activeSearch.type"/>
+                    </span>
+                    <span class="o_facet_values">
+                        <span class="o_facet_value">
+                            <t t-esc="state.activeSearch.term"/>
+                        </span>
+                    </span>
+                    <button class="o_facet_remove"
+                            t-on-click="clearSearch"
+                            title="Clear search">
+                        <i class="fa fa-times"/>
+                    </button>
+                </div>
+                <span class="o_search_results_count ms-2 text-muted">
+                    (<t t-esc="state.activeSearch.count"/> results)
+                </span>
+            </div>
+
+            <!-- Campo de búsqueda -->
+            <div t-else="" class="o_search_input_container position-relative">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fa fa-search"/>
+                    </span>
+                    <input type="text"
+                           t-ref="searchInput"
+                           class="form-control o_searchview_input_content"
+                           placeholder="Search messages..."
+                           t-att-value="state.searchTerm"
+                           t-on-input="onSearchInput"
+                           t-on-focus="() => this.state.isDropdownOpen = state.searchTerm.length >= 2"
+                           accesskey="q"
+                           role="searchbox"
+                           aria-label="Search messages"/>
+
+                    <!-- Spinner cuando está buscando -->
+                    <span t-if="state.isSearching" class="input-group-text">
+                        <i class="fa fa-spinner fa-spin"/>
+                    </span>
+                </div>
+
+                <!-- Dropdown de opciones de búsqueda -->
+                <div t-if="state.isDropdownOpen"
+                     t-ref="searchDropdown"
+                     class="dropdown-menu o_searchview_autocomplete show">
+                    <ul class="o_search_ul list-unstyled mb-0">
+                        <li t-foreach="searchTypes"
+                            t-as="searchType"
+                            t-key="searchType.key"
+                            t-attf-class="#{getDropdownItemClass(searchType_index)}"
+                            t-on-click="() => selectSearchType(searchType)">
+                            <a class="dropdown-item o_menu_item d-flex align-items-center"
+                               t-att-data-type="searchType.key"
+                               href="#">
+                                <i t-attf-class="fa #{searchType.icon} me-2"/>
+                                <span class="o_search_label">
+                                    Search in <strong t-esc="searchType.label"/>:
+                                </span>
+                                <span class="o_search_term ms-2 text-muted">
+                                    "<t t-esc="state.searchTerm"/>"
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Ayuda de navegación -->
+                    <div class="dropdown-divider"/>
+                    <div class="px-3 py-1 small text-muted">
+                        <i class="fa fa-keyboard-o me-1"/>
+                        Use ↑↓ to navigate, Enter to search, Esc to cancel
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </t>
+
+</templates>

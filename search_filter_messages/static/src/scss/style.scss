@@ -1,0 +1,28 @@
+.o_menu_item{
+    padding: 5px 10px;
+    cursor: pointer;
+}
+.dropdown-menu.o_searchview_autocomplete{
+    position: static;
+
+    .o_menu_item:hover{
+        background-color: #e7e5ea;
+    }
+}
+.o_searchview_input_content{
+    border:none;
+    border-bottom: 1px solid #333;
+}
+.content_search {
+    width: 36%;
+}
+.content_search .o_searchview_facet .o_facet_values{
+    display: inline-flex;
+    align-items: center;
+}
+.o_searchview_autocomplete li.o_selection_focus{
+    background-color: #e7e5ea;
+}
+.search_content_input{
+    max-width: 500px !important;
+}

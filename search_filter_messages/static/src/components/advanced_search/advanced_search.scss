@@ -1,0 +1,291 @@
+// Estilos para el componente de búsqueda avanzada
+// Waiki Consultores en Sistemas
+
+.o_advanced_message_search {
+    position: relative;
+    margin-bottom: 1rem;
+
+    // Botón toggle de búsqueda avanzada
+    .o_advanced_search_toggle {
+        &.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+
+            .badge {
+                background-color: white !important;
+                color: var(--primary);
+            }
+        }
+    }
+
+    // Panel de búsqueda avanzada
+    .o_advanced_search_panel {
+        margin-top: 1rem;
+        padding: 1.5rem;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+        animation: slideDown 0.3s ease-out;
+
+        // Pestañas personalizadas
+        .nav-tabs {
+            .nav-link {
+                color: #495057;
+                background-color: transparent;
+                border-color: #dee2e6;
+
+                &:hover {
+                    border-color: #dee2e6;
+                    background-color: #e9ecef;
+                }
+
+                &.active {
+                    color: var(--primary);
+                    background-color: white;
+                    border-color: #dee2e6 #dee2e6 white;
+                    font-weight: 500;
+
+                    .badge {
+                        background-color: var(--primary) !important;
+                        color: white;
+                    }
+                }
+
+                .badge {
+                    font-size: 0.7rem;
+                    padding: 0.2rem 0.4rem;
+                }
+            }
+        }
+
+        // Contenido de pestañas
+        .tab-content {
+            background-color: white;
+            padding: 1.5rem;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 0.5rem 0.5rem;
+        }
+
+        // Grupos de botones
+        .btn-group {
+            .btn-outline-secondary {
+                &.active {
+                    background-color: var(--primary);
+                    border-color: var(--primary);
+                    color: white;
+                }
+            }
+        }
+
+        // Lista de autores
+        .o_author_list {
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            padding: 0.75rem;
+            background-color: white;
+
+            .form-check {
+                padding: 0.5rem;
+                margin-bottom: 0.25rem;
+                border-radius: 0.25rem;
+                transition: background-color 0.15s;
+
+                &:hover {
+                    background-color: #f8f9fa;
+                }
+
+                .form-check-label {
+                    cursor: pointer;
+                    width: 100%;
+                }
+            }
+        }
+
+        // Tipos de archivo
+        .ATTACHMENT_TYPES {
+            .btn-sm {
+                margin: 0.25rem;
+            }
+        }
+
+        // Resultados de búsqueda
+        .o_search_results {
+            border-top: 2px solid #dee2e6;
+            padding-top: 1rem;
+
+            h5 {
+                color: #495057;
+                font-size: 1.1rem;
+
+                strong {
+                    color: var(--primary);
+                }
+            }
+
+            // Lista de mensajes
+            .o_message_results {
+                max-height: 500px;
+                overflow-y: auto;
+
+                .list-group-item {
+                    cursor: pointer;
+                    transition: all 0.15s;
+
+                    &:hover {
+                        background-color: #f8f9fa;
+                        transform: translateX(2px);
+                    }
+
+                    h6 {
+                        color: #495057;
+                        font-size: 0.95rem;
+                    }
+
+                    p {
+                        font-size: 0.9rem;
+                        line-height: 1.4;
+                    }
+
+                    .badge {
+                        font-size: 0.75rem;
+                    }
+                }
+            }
+
+            // Lista de adjuntos
+            .o_attachment_results {
+                max-height: 500px;
+                overflow-y: auto;
+
+                .list-group-item {
+                    padding: 1rem;
+
+                    &:hover {
+                        background-color: #f8f9fa;
+                    }
+
+                    i.fa-file-pdf { color: #dc3545; }
+                    i.fa-file-excel { color: #28a745; }
+                    i.fa-file-word { color: #007bff; }
+                    i.fa-file-image { color: #17a2b8; }
+                    i.fa-file-video { color: #ffc107; }
+                    i.fa-file-archive { color: #6c757d; }
+
+                    .small {
+                        span {
+                            display: inline-block;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Animaciones
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// Estados de carga
+.o_advanced_message_search {
+    .fa-spinner {
+        animation: spin 1s linear infinite;
+    }
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+// Responsive
+@media (max-width: 768px) {
+    .o_advanced_message_search {
+        .o_advanced_search_panel {
+            padding: 1rem;
+
+            .tab-content {
+                padding: 1rem;
+            }
+
+            .btn-group {
+                flex-direction: column;
+
+                .btn {
+                    width: 100%;
+                    margin-bottom: 0.5rem;
+                }
+            }
+
+            .o_search_results {
+                .o_message_results,
+                .o_attachment_results {
+                    max-height: 300px;
+                }
+            }
+        }
+    }
+}
+
+// Tema oscuro (opcional)
+@media (prefers-color-scheme: dark) {
+    .o_advanced_message_search {
+        .o_advanced_search_panel {
+            background-color: #212529;
+            border-color: #495057;
+
+            .nav-tabs .nav-link {
+                color: #adb5bd;
+
+                &.active {
+                    background-color: #343a40;
+                    border-color: #495057 #495057 #343a40;
+                    color: white;
+                }
+            }
+
+            .tab-content {
+                background-color: #343a40;
+                border-color: #495057;
+                color: #f8f9fa;
+            }
+
+            .o_author_list {
+                background-color: #212529;
+                border-color: #495057;
+
+                .form-check:hover {
+                    background-color: #495057;
+                }
+            }
+
+            .o_search_results {
+                border-color: #495057;
+
+                h5 {
+                    color: #adb5bd;
+                }
+
+                .list-group-item {
+                    background-color: #343a40;
+                    border-color: #495057;
+                    color: #f8f9fa;
+
+                    &:hover {
+                        background-color: #495057;
+                    }
+                }
+            }
+        }
+    }
+}

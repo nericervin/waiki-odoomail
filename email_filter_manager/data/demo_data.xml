@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- Ejemplos de filtros de contenido -->
+        <record id="demo_content_filter_spam" model="email.content.filter">
+            <field name="name">Filtro Anti-Spam</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="filter_type">subject</field>
+            <field name="filter_text">SPAM</field>
+            <field name="action">block</field>
+            <field name="active">True</field>
+            <field name="case_sensitive">False</field>
+            <field name="notes">Bloquea emails con SPAM en el asunto</field>
+        </record>
+
+        <record id="demo_content_filter_urgent" model="email.content.filter">
+            <field name="name">Permitir Urgentes</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="filter_type">both</field>
+            <field name="filter_text">urgente</field>
+            <field name="action">allow</field>
+            <field name="active">True</field>
+            <field name="case_sensitive">False</field>
+            <field name="notes">Siempre permite emails marcados como urgentes</field>
+        </record>
+
+        <!-- Ejemplos de rangos horarios -->
+        <record id="demo_time_range_work_hours" model="email.time.range">
+            <field name="name">Horario de Trabajo</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="start_time">9.0</field>
+            <field name="end_time">17.0</field>
+            <field name="monday">True</field>
+            <field name="tuesday">True</field>
+            <field name="wednesday">True</field>
+            <field name="thursday">True</field>
+            <field name="friday">True</field>
+            <field name="saturday">False</field>
+            <field name="sunday">False</field>
+            <field name="action">allow</field>
+            <field name="active">True</field>
+            <field name="notes">Permitir emails solo en horario laboral</field>
+        </record>
+
+        <record id="demo_time_range_evening_block" model="email.time.range">
+            <field name="name">Bloquear Tarde-Noche</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="start_time">18.0</field>
+            <field name="end_time">23.0</field>
+            <field name="monday">False</field>
+            <field name="tuesday">False</field>
+            <field name="wednesday">False</field>
+            <field name="thursday">False</field>
+            <field name="friday">False</field>
+            <field name="saturday">True</field>
+            <field name="sunday">True</field>
+            <field name="action">block</field>
+            <field name="active">True</field>
+            <field name="notes">Bloquear emails en fines de semana por la tarde</field>
+        </record>
+
+    </data>
+</odoo>

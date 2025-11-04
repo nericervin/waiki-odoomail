@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="search_filter_messages.AdvancedMessageSearch" owl="1">
+        <div class="o_advanced_message_search">
+
+            <!-- Botón de búsqueda avanzada -->
+            <button class="btn btn-sm btn-outline-primary o_advanced_search_toggle"
+                    t-on-click="toggleExpanded"
+                    t-att-class="{ 'active': state.isExpanded }">
+                <i class="fa fa-search-plus me-1"/>
+                <span>Búsqueda Avanzada</span>
+                <span t-if="state.hasActiveSearch" class="badge bg-success ms-2">
+                    <t t-esc="state.resultCount"/>
+                </span>
+            </button>
+
+            <!-- Panel de búsqueda avanzada -->
+            <div t-if="state.isExpanded" class="o_advanced_search_panel">
+
+                <!-- Pestañas de filtros -->
+                <ul class="nav nav-tabs mb-3">
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           t-att-class="{ 'active': state.activeTab === 'basic' }"
+                           t-on-click="() => switchTab('basic')"
+                           href="#">
+                            <i class="fa fa-search me-1"/>
+                            Búsqueda Básica
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           t-att-class="{ 'active': state.activeTab === 'date' }"
+                           t-on-click="() => switchTab('date')"
+                           href="#">
+                            <i class="fa fa-calendar me-1"/>
+                            Fecha
+                            <span t-if="state.dateFilter" class="badge bg-info ms-1">1</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           t-att-class="{ 'active': state.activeTab === 'author' }"
+                           t-on-click="() => switchTab('author')"
+                           href="#">
+                            <i class="fa fa-user me-1"/>
+                            Autor
+                            <span t-if="state.selectedAuthors.length" class="badge bg-info ms-1">
+                                <t t-esc="state.selectedAuthors.length"/>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           t-att-class="{ 'active': state.activeTab === 'attachment' }"
+                           t-on-click="() => switchTab('attachment')"
+                           href="#">
+                            <i class="fa fa-paperclip me-1"/>
+                            Adjuntos
+                            <span t-if="state.hasAttachments || state.attachmentType" class="badge bg-info ms-1">
+                                <i class="fa fa-check"/>
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Contenido de pestañas -->
+                <div class="tab-content">
+
+                    <!-- Pestaña de búsqueda básica -->
+                    <div t-if="state.activeTab === 'basic'" class="tab-pane active">
+
+                        <!-- Campo de texto -->
+                        <div class="mb-3">
+                            <label class="form-label">Texto a buscar:</label>
+                            <input type="text"
+                                   t-ref="searchInput"
+                                   class="form-control"
+                                   placeholder="Ingrese al menos 2 caracteres..."
+                                   t-att-value="state.searchText"
+                                   t-on-input="onSearchTextChange"/>
+                        </div>
+
+                        <!-- Campos donde buscar -->
+                        <div class="mb-3">
+                            <label class="form-label">Buscar en:</label>
+                            <div class="btn-group d-flex flex-wrap" role="group">
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        t-att-class="{ 'active': state.searchIn.content }"
+                                        t-on-click="() => toggleSearchField('content')">
+                                    <i class="fa fa-file-text-o me-1"/>
+                                    Contenido
+                                </button>
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        t-att-class="{ 'active': state.searchIn.subject }"
+                                        t-on-click="() => toggleSearchField('subject')">
+                                    <i class="fa fa-envelope-o me-1"/>
+                                    Asunto
+                                </button>
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        t-att-class="{ 'active': state.searchIn.author }"
+                                        t-on-click="() => toggleSearchField('author')">
+                                    <i class="fa fa-user-o me-1"/>
+                                    Autor
+                                </button>
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        t-att-class="{ 'active': state.searchIn.attachment }"
+                                        t-on-click="() => toggleSearchField('attachment')">
+                                    <i class="fa fa-paperclip me-1"/>
+                                    Adjuntos
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Operador de combinación -->
+                        <div class="mb-3">
+                            <label class="form-label">Combinar criterios con:</label>
+                            <div class="btn-group" role="group">
+                                <button type="button"
+                                        class="btn btn-outline-primary"
+                                        t-att-class="{ 'active': state.combineWith === 'OR' }"
+                                        t-on-click="() => setCombineOperator('OR')">
+                                    <i class="fa fa-circle-o me-1"/>
+                                    OR (cualquiera)
+                                </button>
+                                <button type="button"
+                                        class="btn btn-outline-primary"
+                                        t-att-class="{ 'active': state.combineWith === 'AND' }"
+                                        t-on-click="() => setCombineOperator('AND')">
+                                    <i class="fa fa-check-circle-o me-1"/>
+                                    AND (todos)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pestaña de filtros de fecha -->
+                    <div t-if="state.activeTab === 'date'" class="tab-pane active">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Filtros rápidos:</label>
+                                <div class="list-group">
+                                    <button t-foreach="DATE_FILTERS" t-as="filter" t-key="filter.key"
+                                            type="button"
+                                            class="list-group-item list-group-item-action"
+                                            t-att-class="{ 'active': state.dateFilter === filter.key }"
+                                            t-on-click="() => selectDateFilter(filter.key)">
+                                        <i t-attf-class="fa #{filter.icon} me-2"/>
+                                        <t t-esc="filter.label"/>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div t-if="state.dateFilter === 'custom'" class="mt-3">
+                                    <label class="form-label">Rango personalizado:</label>
+                                    <div class="mb-2">
+                                        <input type="date"
+                                               class="form-control"
+                                               placeholder="Desde"
+                                               t-att-value="state.customDateFrom"
+                                               t-on-change="(ev) => this.state.customDateFrom = ev.target.value"/>
+                                    </div>
+                                    <div>
+                                        <input type="date"
+                                               class="form-control"
+                                               placeholder="Hasta"
+                                               t-att-value="state.customDateTo"
+                                               t-on-change="(ev) => this.state.customDateTo = ev.target.value"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pestaña de filtros de autor -->
+                    <div t-if="state.activeTab === 'author'" class="tab-pane active">
+                        <label class="form-label">Seleccionar autores:</label>
+                        <div class="o_author_list" style="max-height: 300px; overflow-y: auto;">
+                            <div t-foreach="state.availableAuthors" t-as="author" t-key="author.id"
+                                 class="form-check">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       t-att-id="'author_' + author.id"
+                                       t-att-checked="author.selected"
+                                       t-on-change="() => toggleAuthor(author.id)"/>
+                                <label class="form-check-label"
+                                       t-att-for="'author_' + author.id">
+                                    <t t-esc="author.name"/>
+                                    <small t-if="author.email" class="text-muted">
+                                        (<t t-esc="author.email"/>)
+                                    </small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pestaña de filtros de adjuntos -->
+                    <div t-if="state.activeTab === 'attachment'" class="tab-pane active">
+
+                        <!-- Filtro de presencia de adjuntos -->
+                        <div class="form-check mb-3">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="hasAttachments"
+                                   t-att-checked="state.hasAttachments"
+                                   t-on-change="toggleHasAttachments"/>
+                            <label class="form-check-label" for="hasAttachments">
+                                Solo mensajes con archivos adjuntos
+                            </label>
+                        </div>
+
+                        <!-- Tipo de archivo -->
+                        <div class="mb-3">
+                            <label class="form-label">Tipo de archivo:</label>
+                            <div class="btn-group d-flex flex-wrap" role="group">
+                                <button t-foreach="ATTACHMENT_TYPES" t-as="type" t-key="type.key"
+                                        type="button"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        t-att-class="{ 'active': state.attachmentType === type.key }"
+                                        t-on-click="() => selectAttachmentType(type.key)">
+                                    <i t-attf-class="fa #{type.icon} me-1"/>
+                                    <t t-esc="type.label"/>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Nombre de archivo -->
+                        <div class="mb-3">
+                            <label class="form-label">Nombre de archivo:</label>
+                            <input type="text"
+                                   class="form-control"
+                                   placeholder="Buscar en nombres de archivo..."
+                                   t-att-value="state.attachmentSearch"
+                                   t-on-input="(ev) => this.state.attachmentSearch = ev.target.value"/>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="d-flex justify-content-between mt-3">
+                    <button class="btn btn-secondary"
+                            t-on-click="clearSearch">
+                        <i class="fa fa-times me-1"/>
+                        Limpiar
+                    </button>
+                    <button class="btn btn-primary"
+                            t-att-disabled="state.isSearching"
+                            t-on-click="executeSearch">
+                        <i t-if="state.isSearching" class="fa fa-spinner fa-spin me-1"/>
+                        <i t-else="" class="fa fa-search me-1"/>
+                        Buscar
+                    </button>
+                </div>
+
+                <!-- Resultados -->
+                <div t-if="state.hasActiveSearch" class="o_search_results mt-4">
+
+                    <!-- Encabezado de resultados -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>
+                            <i class="fa fa-list me-1"/>
+                            Resultados: <strong><t t-esc="state.resultCount"/></strong>
+                            <small t-if="state.totalAvailable > state.resultCount" class="text-muted">
+                                de <t t-esc="state.totalAvailable"/> disponibles
+                            </small>
+                        </h5>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    t-att-class="{ 'active': state.currentView === 'messages' }"
+                                    t-on-click="() => switchResultView('messages')">
+                                <i class="fa fa-comments me-1"/>
+                                Mensajes
+                            </button>
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    t-att-class="{ 'active': state.currentView === 'attachments' }"
+                                    t-on-click="() => switchResultView('attachments')">
+                                <i class="fa fa-paperclip me-1"/>
+                                Adjuntos
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Lista de mensajes -->
+                    <div t-if="state.currentView === 'messages'" class="list-group o_message_results">
+                        <div t-foreach="state.results" t-as="message" t-key="message.id"
+                             class="list-group-item list-group-item-action"
+                             t-on-click="() => openMessage(message.id)">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">
+                                    <i class="fa fa-user-circle-o me-1"/>
+                                    <t t-esc="message.author"/>
+                                </h6>
+                                <small><t t-esc="formatDate(message.date)"/></small>
+                            </div>
+                            <p t-if="message.subject" class="mb-1">
+                                <strong><t t-esc="message.subject"/></strong>
+                            </p>
+                            <p class="mb-1 text-muted">
+                                <t t-esc="message.snippet"/>
+                            </p>
+                            <div t-if="message.has_attachments">
+                                <i class="fa fa-paperclip me-1"/>
+                                <small>
+                                    <t t-esc="message.attachment_count"/> archivo(s):
+                                    <t t-foreach="message.attachment_names" t-as="name" t-key="name_index">
+                                        <span class="badge bg-secondary me-1"><t t-esc="name"/></span>
+                                    </t>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de adjuntos -->
+                    <div t-if="state.currentView === 'attachments'" class="list-group o_attachment_results">
+                        <div t-foreach="state.results" t-as="attachment" t-key="attachment.id"
+                             class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i t-attf-class="#{getFileIcon(attachment.mimetype)} me-2"/>
+                                    <strong><t t-esc="attachment.name"/></strong>
+                                    <div class="small text-muted mt-1">
+                                        <span class="me-3">
+                                            <i class="fa fa-database me-1"/>
+                                            <t t-esc="attachment.file_size_display"/>
+                                        </span>
+                                        <span class="me-3">
+                                            <i class="fa fa-user me-1"/>
+                                            <t t-esc="attachment.create_uid"/>
+                                        </span>
+                                        <span>
+                                            <i class="fa fa-calendar me-1"/>
+                                            <t t-esc="formatDate(attachment.create_date)"/>
+                                        </span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-primary"
+                                        t-on-click.stop="() => downloadAttachment(attachment.id)">
+                                    <i class="fa fa-download me-1"/>
+                                    Descargar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

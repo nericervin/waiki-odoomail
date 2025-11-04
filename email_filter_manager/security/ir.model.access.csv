@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_email_content_filter_user,email.content.filter.user,model_email_content_filter,base.group_user,1,1,1,1
+access_email_time_range_user,email.time.range.user,model_email_time_range,base.group_user,1,1,1,1
+access_email_content_filter_portal,email.content.filter.portal,model_email_content_filter,base.group_portal,1,1,1,1
+access_email_time_range_portal,email.time.range.portal,model_email_time_range,base.group_portal,1,1,1,1
+access_copy_filters_from_wizard,copy.filters.from.wizard,model_copy_filters_from_wizard,base.group_user,1,1,1,1
+access_copy_filters_to_wizard,copy.filters.to.wizard,model_copy_filters_to_wizard,base.group_user,1,1,1,1
